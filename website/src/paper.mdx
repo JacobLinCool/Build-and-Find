@@ -96,7 +96,7 @@ A repository that is quick to read but leads to wrong answers should not rank fi
 
 ## Does the reader matter?
 
-For each builder–finder pair, we subtract the builder and finder means from the effort-adjusted recovery score and add back the overall mean. A positive residual means a pair scored above the baseline set by those means. All three same-family residuals are positive in this panel, suggesting that which design choices are easy to find may depend on the reader.
+For each builder–finder pair, we subtract the builder and finder means from the effort-adjusted recovery score and add back the overall mean. A positive residual means a pair scored above the baseline set by those means. All three same-family residuals are positive in this panel, suggesting that how easily finders recover intended choices may depend on the reader.
 
 <Tabs defaultValue="family">
   <TabsList>
@@ -113,7 +113,7 @@ For each builder–finder pair, we subtract the builder and finder means from th
 
 <Note>
 
-Bold: builder and finder from the same family. Family means of the pair residuals, without intervals. The score is all-correct success divided by bytes read, scaled to 0–1 within each finder, task, and builder reasoning effort.
+Bold values are family means for same-family pairs. For each task, we raise mean accuracy to the rounded mean number of audited questions and divide by mean inspection bytes. We scale the result by the best score for that finder, task, and builder reasoning effort, then take the geometric mean across tasks for each pair.
 
 </Note>
 
