@@ -1,0 +1,46 @@
+---
+// The two scoring stages, side by side on wide screens and stacked on narrow
+// ones. Each stage lists terms with their meanings; a term or meaning may hold
+// inline HTML such as <i>R</i><sub>b</sub>. The focus stage is highlighted.
+type Row = {
+  term: string;
+  detail: string;
+};
+
+type Stage = {
+  title: string;
+  rows: Row[];
+  focus?: boolean;
+};
+
+interface Props {
+  stages: Stage[];
+}
+
+const { stages } = Astro.props;
+---
+
+<div class="not-prose my-8 grid gap-4 sm:grid-cols-2">
+  {
+    stages.map((stage) => (
+      <section
+        class:list={[
+          "rounded-lg border p-5 text-base",
+          stage.focus
+            ? "border-2 border-violet-600 bg-violet-50 dark:border-violet-400 dark:bg-violet-950/40"
+            : "border-zinc-300 dark:border-zinc-600",
+        ]}
+      >
+        <h3 class="mb-3 text-lg font-semibold">{stage.title}</h3>
+        <dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-2">
+          {stage.rows.map((row) => (
+            <>
+              <dt class="font-semibold" set:html={row.term} />
+              <dd set:html={row.detail} />
+            </>
+          ))}
+        </dl>
+      </section>
+    ))
+  }
+</div>
