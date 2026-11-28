@@ -1,0 +1,215 @@
+---
+// Diagram of the builder-finder protocol, drawn with HTML so that it follows
+// the page theme and reflows on narrow screens. The slot holds the caption.
+const box = "rounded-lg border px-3 py-2 text-center leading-snug";
+const plain = "border-zinc-400 bg-white dark:border-zinc-500 dark:bg-zinc-900";
+const hidden =
+  "border-zinc-300 bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-800";
+const focus =
+  "border-violet-500 bg-violet-50 dark:border-violet-400 dark:bg-violet-950/40";
+const name = "block font-semibold";
+const detail = "block text-sm text-zinc-600 dark:text-zinc-400";
+---
+
+<figure class="not-prose my-10">
+  <div class="protocol text-base text-zinc-900 dark:text-zinc-100">
+    <div class:list={[box, hidden, "spec"]}>
+      <span class={name}>Hidden specification</span>
+      <span class={detail}>behaviors and design choices</span>
+    </div>
+    <div class="arrow turn a1 text-zinc-500" aria-hidden="true">
+      <span class="shaft"></span><span class="head"></span>
+    </div>
+    <div class:list={[box, plain, "builder"]}>
+      <span class={name}>Builder agent</span>
+      <span class={detail}>writes the repository</span>
+    </div>
+    <div class="arrow turn a2 text-zinc-500" aria-hidden="true">
+      <span class="shaft"></span><span class="head"></span>
+    </div>
+    <div class:list={[box, focus, "repo"]}>
+      <span class={name}>Repository</span>
+      <span class={detail}>compile-checked</span>
+    </div>
+    <div class="trace text-zinc-400" aria-hidden="true">
+      <span class="dash"></span>
+      <span class="label text-xs text-zinc-500 dark:text-zinc-400"
+        >each question traces to one specification item</span
+      >
+    </div>
+    <div class="arrow down d1 text-zinc-500" aria-hidden="true">
+      <span class="shaft"></span><span class="head"></span>
+    </div>
+    <div class:list={[box, hidden, "qbank"]}>
+      <span class={name}>Question bank</span>
+      <span class={detail}>four-option questions</span>
+    </div>
+    <div class="arrow long a3 text-zinc-500" aria-hidden="true">
+      <span class="label text-xs text-zinc-500 dark:text-zinc-400"
+        >questions only, specification withheld</span
+      >
+      <span class="shaft"></span><span class="head"></span>
+    </div>
+    <div class:list={[box, plain, "finder"]}>
+      <span class={name}>Finder agent</span>
+      <span class={detail}>reads files through its tools</span>
+    </div>
+    <div class="arrow down d2 text-zinc-500" aria-hidden="true">
+      <span class="shaft"></span><span class="head"></span>
+    </div>
+    <div class:list={[box, plain, "out"]}>
+      <span class={name}>Answers and effort</span>
+      <span class={detail}>accuracy and bytes read</span>
+    </div>
+  </div>
+  <figcaption
+    class="mt-4 text-center text-base text-zinc-600 dark:text-zinc-400"
+  >
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  /* Narrow screens: one chain from top to bottom; the repository and the
+     question bank sit side by side and both flow into the finder. */
+  .protocol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "spec spec"
+      "a1 a1"
+      "builder builder"
+      "a2 a2"
+      "repo qbank"
+      "d1 a3"
+      "finder finder"
+      "d2 d2"
+      "out out";
+    column-gap: 0.75rem;
+  }
+  .spec {
+    grid-area: spec;
+  }
+  .builder {
+    grid-area: builder;
+  }
+  .repo {
+    grid-area: repo;
+  }
+  .qbank {
+    grid-area: qbank;
+  }
+  .finder {
+    grid-area: finder;
+  }
+  .out {
+    grid-area: out;
+  }
+  .a1 {
+    grid-area: a1;
+  }
+  .a2 {
+    grid-area: a2;
+  }
+  .a3 {
+    grid-area: a3;
+  }
+  .d1 {
+    grid-area: d1;
+  }
+  .d2 {
+    grid-area: d2;
+  }
+  .trace {
+    display: none;
+  }
+
+  .arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 2rem;
+  }
+  .arrow .shaft {
+    flex: 1;
+    width: 2px;
+    background: currentColor;
+  }
+  .arrow .head {
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 9px solid currentColor;
+  }
+  .arrow .label {
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    /* Wide screens: the layout of the paper's poster. */
+    .protocol {
+      grid-template-columns: 1fr 2.5rem 1fr 2.5rem 1fr;
+      grid-template-areas:
+        "spec a1 builder a2 repo"
+        "trace . . . d1"
+        "qbank a3 a3 a3 finder"
+        ". . . . d2"
+        ". . . . out";
+      grid-template-rows: auto 3.5rem auto 2.5rem auto;
+      column-gap: 0;
+    }
+    .arrow {
+      height: auto;
+    }
+    .arrow.down {
+      height: 100%;
+    }
+    .arrow.turn,
+    .arrow.long {
+      flex-direction: row;
+      padding-inline: 0.25rem;
+    }
+    .arrow.turn .shaft,
+    .arrow.long .shaft {
+      width: auto;
+      height: 2px;
+    }
+    .arrow.turn .head,
+    .arrow.long .head {
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 9px solid currentColor;
+      border-right: 0;
+    }
+    .arrow.long {
+      position: relative;
+    }
+    .arrow.long .label {
+      display: block;
+      position: absolute;
+      bottom: calc(50% + 0.35rem);
+      left: 0;
+      right: 0;
+      text-align: center;
+    }
+    .trace {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .trace .dash {
+      height: 100%;
+      border-left: 2px dashed currentColor;
+    }
+    .trace .label {
+      position: absolute;
+      left: calc(50% + 0.6rem);
+      right: -6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      line-height: 1.2;
+    }
+  }
+</style>

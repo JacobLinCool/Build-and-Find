@@ -13,6 +13,7 @@ records, the analysis scripts, and the reports behind the paper's numbers.
 - Paper: https://openreview.net/forum?id=y48mj8HiWu
 - Dataset (Hugging Face): https://huggingface.co/datasets/JacobLinCool/Build-and-Find (DOI: [10.57967/hf/11347](https://doi.org/10.57967/hf/11347))
 - Code: https://github.com/JacobLinCool/Build-and-Find
+- Project page: https://jacoblincool.github.io/Build-and-Find/
 - Changes since the reviewed release: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Versions
@@ -401,6 +402,8 @@ it with `bnf.runners.registry.register`, and it becomes available to
   specifications, question banks, run records, the control-build workspaces
   (`runs_release/artifacts/control-build-*/`), canonical tables, derived
   reports, metadata, and audit records.
+- Project page (`website/`): CC BY-SA 4.0, the license of the page template it
+  is built from ([`website/README.md`](website/README.md)).
 
 Model APIs and CLIs were used as provider services under their terms; no model
 weights or provider CLI code are redistributed.

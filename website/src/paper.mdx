@@ -1,0 +1,139 @@
+---
+# Browser-tab title and link-preview card. The heading shown on the page is
+# set separately on the <Header> component below.
+title: "Build-and-Find: An Effort-Aware Protocol for Evaluating Agent-Managed Codebases"
+theme: device
+favicon: favicon.svg
+description: Build-and-Find tests whether a coding agent can recover the intended design of a repository written by another agent, and how much of the repository it has to read to do so.
+thumbnail: og.png
+---
+
+import Header from "./components/Header.astro";
+import HighlightedSection from "./components/HighlightedSection.astro";
+import Figure from "./components/Figure.astro";
+import Picture from "./components/Picture.astro";
+import Protocol from "./components/Protocol.astro";
+import Stages from "./components/Stages.astro";
+import Note from "./components/Note.astro";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/starwind/tabs";
+
+import rbForest from "./assets/fig_builder_rb_forest_poster.svg";
+import affinityMatrix from "./assets/recovery_affinity_residual_12x12_paper.png";
+
+<Header
+  title="Build-and-Find"
+  subtitle="An Effort-Aware Protocol for Evaluating Agent-Managed Codebases"
+  conference="NeurIPS 2026 Evaluations & Datasets Track"
+  authors={[
+    {
+      name: "Jhen-Ke Lin",
+      url: "https://jacoblin.cool",
+      institution: "National Yang Ming Chiao Tung University",
+    },
+  ]}
+  links={[
+    { name: "Paper", url: "https://openreview.net/forum?id=y48mj8HiWu", icon: "ri:file-pdf-2-line" },
+    { name: "Code", url: "https://github.com/JacobLinCool/Build-and-Find", icon: "ri:github-line" },
+    { name: "Dataset", url: "https://huggingface.co/datasets/JacobLinCool/Build-and-Find", icon: "ri:database-2-line" },
+  ]}
+/>
+
+<HighlightedSection>
+
+## Abstract
+
+Most coding-agent benchmarks ask whether generated code behaves correctly. That remains essential, but repository-level engineering is increasingly agent-managed: one agent writes a repository, and later agents inspect, audit, or extend it as working context. In that setting, a generated repository is not only an answer to a task but also a communication artifact for future work. Even when strong agents nearly satisfy the visible behavioral objective, repositories can differ in how clearly they expose the intended behavior and design choices behind that behavior. We introduce Build-and-Find to evaluate whether downstream agents can efficiently recover intended choices from generated repositories. For each task, a builder creates a codebase from a hidden specification; a finder receives only the codebase and a specification-traced question bank. The protocol separates behavioral correctness from artifact-side recovery and reports recovery accuracy, repeatability, implementation coverage, and inspection effort. Evaluation proceeds in two stages: the first uses recovery accuracy and stability as gates to establish that finders can reliably recover the intended choices; the second compares inspection effort by the same finder across artifacts that pass these gates and allow the same intent to be recovered. Lower effort suggests that the artifact makes that intent easier to locate. We find that several frontier models approach saturation in intent recovery on our task pack, yet second-stage inspection effort reveals differences among their generated artifacts, providing a dimension beyond accuracy for comparing artifact legibility. We also audit artifacts to distinguish unimplemented specification claims from finder failures and check whether correct answers are supported by artifact evidence. We release the harness and benchmark data for reproducibility and extension.
+
+</HighlightedSection>
+
+## Only the repository carries the design to the finder
+
+The builder reads a hidden specification and writes a repository. The finder gets that repository and a question bank, but never the specification.
+
+<Protocol>
+  Twelve agent configurations each attempt two repository tasks, with two
+  build trials per task. All 12 inspect each of the 41 repositories that passed
+  the compile probe, with three finder trials per repository.
+</Protocol>
+
+## Two-stage scoring
+
+A repository that is quick to read but leads to wrong answers should not rank first. Reading effort is therefore compared only after the design has been recovered.
+
+<Stages
+  stages={[
+    {
+      title: "Stage 1 · Gate",
+      rows: [
+        { term: "Accuracy", detail: "exact match, only on what the repository implements" },
+        { term: "Repeatability", detail: "across three finder trials" },
+      ],
+    },
+    {
+      title: "Stage 2 · Compare",
+      focus: true,
+      rows: [
+        { term: "Reading effort", detail: "new repository bytes the finder retrieves" },
+        {
+          term: "<i>R</i><sub>b</sub>",
+          detail: "bytes in all-correct runs, relative to the least-read builder for the same finder and task; geometric mean over finders and tasks<br><strong>1 = least reading · 2 = twice the bytes</strong>",
+        },
+      ],
+    },
+  ]}
+/>
+
+**Lower effort suggests the intended design is easier to find.**
+
+## Results
+
+<Figure>
+  <img slot="figure" src={rbForest.src} width={rbForest.width} height={rbForest.height} loading="lazy" class="w-full rounded-lg bg-white p-2 sm:p-4" alt="Forest plot of R_b for six builders, in two panels for high-effort and low-effort builders and finders. Among high-effort builders, GPT-5.5 is closest to 1, the least reading, followed by GPT-5.4-mini. Among low-effort builders, GPT-5.5 and GPT-5.4-mini are nearly tied. The Claude and MiMo builders lie between about 1.5 and 2 in both panels. MiMo 2.5 Pro has an all-correct run in 6 of 12 finder–task pairs in each panel." />
+  <Fragment slot="caption">$R_b$ by builder, for high- and low-effort agents. Dot: $R_b$, where 1 means least reading. Bar: 95% bootstrap interval. All-correct pairs: finder–task pairs with an all-correct run, out of 12.</Fragment>
+</Figure>
+
+**Accuracy barely separates builders; reading effort does.** Equally correct runs averaged up to about twice the reading. Most adjacent ranks overlap, so $R_b$ is a coarse comparison within one panel.
+
+## Does the reader matter?
+
+For each builder–finder pair, we subtract the builder and finder means from the effort-adjusted recovery score and add back the overall mean. A positive residual means a pair scored above the baseline set by those means. All three same-family residuals are positive in this panel, suggesting that which design choices are easy to find may depend on the reader.
+
+<Tabs defaultValue="family">
+  <TabsList>
+    <TabsTrigger value="family">By model family</TabsTrigger>
+    <TabsTrigger value="pairs">All agent pairs</TabsTrigger>
+  </TabsList>
+  <TabsContent value="family">
+
+| Builder ↓ · Finder → | GPT | Claude | MiMo |
+| :--- | ---: | ---: | ---: |
+| GPT | **+0.076** | −0.077 | +0.001 |
+| Claude | −0.013 | **+0.041** | −0.028 |
+| MiMo | −0.063 | +0.036 | **+0.027** |
+
+<Note>
+
+Bold: builder and finder from the same family. Family means of the pair residuals, without intervals. The score is all-correct success divided by bytes read, scaled to 0–1 within each finder, task, and builder reasoning effort.
+
+</Note>
+
+  </TabsContent>
+  <TabsContent value="pairs">
+    <Figure>
+      <Picture slot="figure" src={affinityMatrix} alt="Heatmap of builder–finder affinity residuals for all 12 agent configurations as builders and as finders. Red cells are above what the builder's and finder's averages predict, and blue cells below." />
+      <Fragment slot="caption">Affinity residuals for every pair of the 12 agent configurations. Red: recovery above what the builder's and finder's averages predict. Blue: below.</Fragment>
+    </Figure>
+  </TabsContent>
+</Tabs>
+
+## Citation
+
+```bibtex wrap
+@inproceedings{buildandfind2026,
+  title     = {Build-and-Find: An Effort-Aware Protocol for Evaluating Agent-Managed Codebases},
+  author    = {Jhen-Ke Lin},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS 2026), Evaluations and Datasets Track},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=y48mj8HiWu}
+}
+```
